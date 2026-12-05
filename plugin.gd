@@ -4,7 +4,7 @@
 ## путь служит запасным вариантом. 
 class_name PathNotesPlugin extends EditorPlugin
 
-const NOTES_PATH: String = 'res://addons/notes/notes.json' ## Файл с сохранёнными подсказками
+const NOTES_PATH: String = 'res://addons/notes/iris_notes.json' ## Файл с сохранёнными подсказками
 const NOTE_MARKER: String = '📝 ' ## Префикс, по которому узнаём наши тултипы
 
 ## Тексты интерфейса. Для неизвестных языков используется английский.

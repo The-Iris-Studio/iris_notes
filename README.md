@@ -19,13 +19,13 @@ The plugin interface supports **English and Russian**. It follows the Godot edit
    ```text
    your_project/
    ├── addons/
-   │   └── notes/
+   │   └── iris_notes/
    │       ├── plugin.cfg
    │       └── plugin.gd
    └── project.godot
    ```
 
-   The folder name `notes` is important because the plugin stores its data at `res://addons/notes/notes.json`.
+   The folder name `iris_notes` is important because the plugin stores its data at `res://addons/iris_notes/notes.json`.
 
    To clone directly into the expected folder:
 
