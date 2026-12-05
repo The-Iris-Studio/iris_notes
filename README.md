@@ -6,15 +6,6 @@ Notes are shown in the editor tooltips, so you can keep reminders, explanations,
 
 The plugin interface supports **English and Russian**. It follows the Godot editor locale: Russian is used when the editor locale starts with `ru`; English is used for all other locales.
 
-## Features
-
-- Add or edit a note from the FileSystem dock's right-click context menu.
-- Display notes in file and folder tooltips.
-- Preserve notes for files by their Godot resource UID, with the file path used as a fallback.
-- Keep folder notes associated with folders and update their paths when folders are moved.
-- Store notes locally in the project as JSON.
-- Read existing notes in the legacy path-to-text JSON format and migrate them to the current format when possible.
-
 ## Requirements
 
 - Godot Engine **4.4** or higher. (Recommended 4.7.2)
