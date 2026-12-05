@@ -1,4 +1,4 @@
-# Notes
+# Iris Notes
 
 A Godot Editor plugin that lets you attach short text notes to files and folders in the **FileSystem** dock.
 
@@ -30,7 +30,7 @@ The plugin interface supports **English and Russian**. It follows the Godot edit
    To clone directly into the expected folder:
 
    ```bash
-   git clone https://github.com/RolicsVin/godot_notes.git addons/notes
+   git clone https://github.com/RolicsVin/iris_notes.git addons/iris_notes
    ```
 
 3. Open the project in Godot.
@@ -52,7 +52,7 @@ To change a note, repeat the same steps and edit the existing text. Clear the te
 Notes are saved in:
 
 ```text
-res://addons/notes/notes.json
+res://addons/iris_notes/notes.json
 ```
 
 Each entry stores the note text, the resource UID (when available), and the last known path.

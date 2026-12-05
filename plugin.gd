@@ -1,10 +1,11 @@
 @tool
-## Плагин для прикрепления текстовых подсказок к файлам и папкам 
-## в панели «Файловая система». Файлы определяются по uid, 
-## путь служит запасным вариантом. 
+## Плагин для прикрепления текстовых подсказок к файлам и папкам в панели «Файловая система» 
+## и к узлам в панели «Сцена». Файлы определяются по uid, путь служит запасным вариантом. 
+## Подсказки узлов хранятся в их свойстве editor_description, которое сам редактор 
+## показывает тултипом в дереве сцены. 
 class_name PathNotesPlugin extends EditorPlugin
 
-const NOTES_PATH: String = 'res://addons/notes/iris_notes.json' ## Файл с сохранёнными подсказками
+const NOTES_PATH: String = 'res://addons/iris_notes/iris_notes.json' ## Файл с сохранёнными подсказками
 const NOTE_MARKER: String = '📝 ' ## Префикс, по которому узнаём наши тултипы
 
 ## Тексты интерфейса. Для неизвестных языков используется английский.
@@ -12,10 +13,12 @@ const UI_TEXT: Dictionary = {
 	'en': {
 		'dialog_title': 'Note',
 		'edit_note': 'Edit Note...',
+		'undo_edit_note': 'Edit Node Note',
 	},
 	'ru': {
 		'dialog_title': 'Подсказка',
 		'edit_note': 'Изменить подсказку…',
+		'undo_edit_note': 'Изменить подсказку узла',
 	},
 }
 
@@ -23,10 +26,12 @@ var entries: Array[Dictionary] = [] ## Все подсказки: словари
 var by_uid: Dictionary = {} ## Индекс «uid -> запись»
 var by_path: Dictionary = {} ## Индекс «путь -> запись»
 var context_menu: ContextMenu ## Плагин контекстного меню
+var scene_context_menu: SceneContextMenu ## Плагин контекстного меню дерева сцены
 var tooltip_plugin: NoteTooltip ## Плагин, дополняющий тултипы файлов заметкой
 var edit_dialog: ConfirmationDialog ## Диалог редактирования подсказки
 var note_input: TextEdit ## Поле ввода текста подсказки
 var edited_path: String = '' ## Путь, подсказка которого сейчас редактируется
+var edited_node: Node = null ## Узел сцены, подсказка которого сейчас редактируется
 
 
 func _enter_tree() -> void: ## Включение плагина
@@ -47,6 +52,11 @@ func _enter_tree() -> void: ## Включение плагина
 	context_menu.plugin = self
 	add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, context_menu)
 
+	# Регистрируем пункт контекстного меню дерева сцены
+	scene_context_menu = SceneContextMenu.new()
+	scene_context_menu.plugin = self
+	add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_SCENE_TREE, scene_context_menu)
+
 	# Регистрируем плагин тултипов для файлов
 	tooltip_plugin = NoteTooltip.new()
 	tooltip_plugin.plugin = self
@@ -63,6 +73,7 @@ func _enter_tree() -> void: ## Включение плагина
 func _exit_tree() -> void: ## Выключение плагина
 	var dock: FileSystemDock = EditorInterface.get_file_system_dock()
 	remove_context_menu_plugin(context_menu)
+	remove_context_menu_plugin(scene_context_menu)
 	dock.remove_resource_tooltip_plugin(tooltip_plugin)
 	dock.folder_moved.disconnect(_on_folder_moved)
 	dock.files_moved.disconnect(_on_file_moved)
@@ -73,8 +84,18 @@ func _exit_tree() -> void: ## Выключение плагина
 ## Открывает диалог редактирования подсказки для указанного пути
 func open_editor(path: String) -> void:
 	edit_dialog.title = _ui_text('dialog_title')
+	edited_node = null # Редактируем файл или папку, а не узел
 	edited_path = _normalize(path)
 	note_input.text = get_note(edited_path)
+	edit_dialog.popup_centered()
+
+
+## Открывает диалог редактирования подсказки для узла сцены
+func open_node_editor(node: Node) -> void:
+	edit_dialog.title = _ui_text('dialog_title')
+	edited_node = node
+	edited_path = ''
+	note_input.text = node.editor_description
 	edit_dialog.popup_centered()
 
 
@@ -247,8 +268,29 @@ func _on_file_moved(old_file: String, new_file: String) -> void:
 
 ## Сохраняет введённый текст и обновляет тултипы
 func _on_dialog_confirmed() -> void:
-	set_note(edited_path, note_input.text.strip_edges())
+	var text: String = note_input.text.strip_edges()
+
+	# Пустой путь значит, что редактируется узел: его подсказка хранится в нём самом, а не в JSON
+	if edited_path.is_empty():
+		if is_instance_valid(edited_node): # Узел могли удалить, пока диалог был открыт
+			_set_node_note(edited_node, text)
+		return
+
+	set_note(edited_path, text)
 	_refresh_tooltips()
+
+
+## Записывает подсказку в editor_description узла. Тултип в дереве сцены покажет редактор
+func _set_node_note(node: Node, text: String) -> void:
+	if node.editor_description == text:
+		return # Текст не изменился
+
+	# Через историю отмены: работает Ctrl+Z и сцена помечается изменённой
+	var undo_redo: EditorUndoRedoManager = get_undo_redo()
+	undo_redo.create_action(_ui_text('undo_edit_note'), UndoRedo.MERGE_DISABLE, node)
+	undo_redo.add_do_property(node, 'editor_description', text)
+	undo_redo.add_undo_property(node, 'editor_description', node.editor_description)
+	undo_redo.commit_action()
 
 
 ## Применяет подсказки ко всем деревьям и спискам в панели файлов
@@ -308,6 +350,22 @@ class ContextMenu extends EditorContextMenuPlugin:
 	## Открывает диалог для выбранного пути
 	func _on_item_pressed(paths: PackedStringArray) -> void:
 		plugin.open_editor(paths[0])
+
+
+## Пункт контекстного меню дерева сцены «Изменить подсказку…»
+class SceneContextMenu extends EditorContextMenuPlugin:
+	var plugin: PathNotesPlugin ## Ссылка на основной плагин
+
+	## Добавляет пункт меню, если выбран ровно один узел
+	func _popup_menu(paths: PackedStringArray) -> void:
+		if paths.size() == 1:
+			add_context_menu_item(plugin._ui_text('edit_note'), _on_item_pressed)
+
+	## Открывает диалог для выбранного узла (в callback приходит список узлов)
+	func _on_item_pressed(nodes: Array) -> void:
+		var node: Node = nodes[0] as Node if not nodes.is_empty() else null
+		if node != null:
+			plugin.open_node_editor(node)
 
 
 ## Дополняет стандартный тултип файла текстом подсказки
