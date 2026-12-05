@@ -14,11 +14,23 @@ const UI_TEXT: Dictionary = {
 		'dialog_title': 'Note',
 		'edit_note': 'Edit Note...',
 		'undo_edit_note': 'Edit Node Note',
+		'memos_tab': 'Memos',
+		'memo_add': 'New Memo',
+		'memo_placeholder': 'Write a memo…',
+		'memo_empty': 'No memos yet.\nPress “New Memo” to write the first one.',
+		'memo_delete': 'Delete Memo',
+		'memo_delete_confirm': 'Delete this memo? This cannot be undone.',
 	},
 	'ru': {
 		'dialog_title': 'Подсказка',
 		'edit_note': 'Изменить подсказку…',
 		'undo_edit_note': 'Изменить подсказку узла',
+		'memos_tab': 'Записки',
+		'memo_add': 'Новая записка',
+		'memo_placeholder': 'Напишите записку…',
+		'memo_empty': 'Записок пока нет.\nНажмите «Новая записка», чтобы написать первую.',
+		'memo_delete': 'Удалить записку',
+		'memo_delete_confirm': 'Удалить эту записку? Это действие нельзя отменить.',
 	},
 }
 
@@ -32,6 +44,7 @@ var edit_dialog: ConfirmationDialog ## Диалог редактирования
 var note_input: TextEdit ## Поле ввода текста подсказки
 var edited_path: String = '' ## Путь, подсказка которого сейчас редактируется
 var edited_node: Node = null ## Узел сцены, подсказка которого сейчас редактируется
+var memos_dock: IrisMemosDock ## Панель «Записки» в правой док-области
 
 
 func _enter_tree() -> void: ## Включение плагина
@@ -69,11 +82,19 @@ func _enter_tree() -> void: ## Включение плагина
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(_on_filesystem_changed)
 	_refresh_tooltips.call_deferred()
 
+	# Добавляем панель «Записки» рядом с «Инспектором», «Узлом» и «Историей»
+	memos_dock = IrisMemosDock.new()
+	memos_dock.plugin = self
+	memos_dock.name = _ui_text('memos_tab') # Имя узла становится названием вкладки
+	add_control_to_dock(DOCK_SLOT_RIGHT_UL, memos_dock)
+
 
 func _exit_tree() -> void: ## Выключение плагина
 	var dock: FileSystemDock = EditorInterface.get_file_system_dock()
 	remove_context_menu_plugin(context_menu)
 	remove_context_menu_plugin(scene_context_menu)
+	remove_control_from_docks(memos_dock) # Несохранённые записки запишутся в _exit_tree панели
+	memos_dock.queue_free()
 	dock.remove_resource_tooltip_plugin(tooltip_plugin)
 	dock.folder_moved.disconnect(_on_folder_moved)
 	dock.files_moved.disconnect(_on_file_moved)

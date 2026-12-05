@@ -47,6 +47,16 @@ The plugin interface supports **English and Russian**. It follows the Godot edit
 
 To change a note, repeat the same steps and edit the existing text. Clear the text to remove the note.
 
+## Memos
+
+The **Memos** tab (**Записки** in Russian) is added to the right dock next to **Inspector**, **Node** (Signals / Groups) and **History**.
+
+It is a place for free-form project-wide memos that are **not tied to any scene, file or node**:
+
+- **New Memo** adds an empty memo at the top of the list.
+- Memos are saved automatically while you type.
+- The trash button deletes a memo (a non-empty memo asks for confirmation first).
+
 ## Data storage
 
 Notes are saved in:
@@ -59,7 +69,13 @@ Each entry stores the note text, the resource UID (when available), and the last
 
 For files, the plugin uses the resource UID as the primary identifier. This helps keep a note attached to the same resource when it is moved or renamed. The path is used as a fallback. Folders do not have resource UIDs, so their notes are tracked by path and updated when the editor reports a folder move.
 
-The JSON file is project-local. Include it in version control if you want to share notes with your team; exclude it if the notes should remain local.
+Memos are saved separately in:
+
+```text
+res://addons/iris_notes/memos.json
+```
+
+The JSON files are project-local. Include it in version control if you want to share notes with your team; exclude it if the notes should remain local.
 
 ## Troubleshooting
 
