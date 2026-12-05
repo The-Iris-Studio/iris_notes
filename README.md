@@ -12,7 +12,7 @@ The plugin interface supports **English and Russian**. It follows the Godot edit
 - **Node notes** — attach a note to a scene node through the Scene dock's context menu. The text is stored in `editor_description`, so it is saved with the scene and supports the editor's undo history (Ctrl+Z).
 - **Project memos** — create multiple free-form notes in the **Memos** dock. Memos are saved automatically.
 - **Resource-aware storage** — file notes use resource UIDs as their primary identifiers, helping them stay associated with resources after moves or renames. Paths are used as a fallback; folder notes are tracked by path.
-- **Bilingual interface** — English and Russian labels are selected according to the editor locale.
+- **Russian and English are supported.**
 
 ## Requirements
 
