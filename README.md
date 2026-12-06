@@ -38,7 +38,7 @@ The plugin interface supports **English and Russian**. It follows the Godot edit
    To clone directly into the expected folder:
 
    ```bash
-   git clone https://github.com/RolicsVin/iris_notes.git addons/iris_notes
+   git clone https://github.com/The-Iris-Studio/iris_notes.git addons/iris_notes
    ```
 
 3. Open the project in Godot.
