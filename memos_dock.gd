@@ -26,22 +26,29 @@ func _ready() -> void: ## Строит интерфейс панели и заг
 	add_button.pressed.connect(_on_add_pressed)
 	add_child(add_button)
 
-	# Подсказка для пустого списка
+	# Прокручиваемая область без горизонтальной прокрутки
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var content_container: VBoxContainer = VBoxContainer.new()
+	content_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content_container)
+
+	# Подсказка для пустого списка. Лежит внутри прокрутки не случайно: пока вкладка скрыта,
+	# у Label с автопереносом нулевая ширина и огромная минимальная высота. Вне прокрутки
+	# она растягивала бы весь правый док и выталкивала нижнюю панель за пределы окна
 	empty_label = Label.new()
 	empty_label.text = plugin._ui_text('memo_empty')
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_label.modulate = Color(1, 1, 1, 0.6)
-	add_child(empty_label)
+	content_container.add_child(empty_label)
 
-	# Прокручиваемый список карточек без горизонтальной прокрутки
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	# Список карточек записок
 	cards_container = VBoxContainer.new()
 	cards_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(cards_container)
+	content_container.add_child(cards_container)
 
 	# Таймер, чтобы не писать файл на каждое нажатие клавиши
 	save_timer = Timer.new()
