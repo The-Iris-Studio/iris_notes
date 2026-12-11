@@ -61,14 +61,6 @@ func _ready() -> void: ## Строит интерфейс панели и заг
 	for memo: Dictionary in memos:
 		_add_card(memo['text'], -1)
 	_update_empty_label()
-	
-	# Пересчитываем минимальный размер панели после создания всех элементов.
-	call_deferred("minimum_size_changed")
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED:
-		minimum_size_changed()
 
 
 func _exit_tree() -> void: ## Не теряем несохранённые правки при закрытии панели
